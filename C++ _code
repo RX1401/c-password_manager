@@ -1,0 +1,100 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+using namespace std;
+
+// XOR Encryption-Decryption Function
+string xorEncryptDecrypt(string data, char key) {
+    for (int i = 0; i < data.size(); i++)
+        data[i] = data[i] ^ key;  // XOR with key
+    return data;
+}
+
+// Linked List Node for Password Records
+struct Node {
+    string username, password;
+    Node* next;
+};
+
+// Add new record to linked list
+void addRecord(Node*& head, string user, string pass) {
+    Node* newNode = new Node{user, pass, nullptr};
+    if (!head) head = newNode;
+    else {
+        Node* temp = head;
+        while (temp->next) temp = temp->next;
+        temp->next = newNode;
+    }
+}
+
+// Display stored records
+void displayRecords(Node* head, char key) {
+    Node* temp = head;
+    cout << "\nStored Credentials:\n";
+    while (temp) {
+        cout << "Username: " << temp->username
+             << " | Password: " << xorEncryptDecrypt(temp->password, key) << endl;
+        temp = temp->next;
+    }
+}
+
+// Save encrypted records to file
+void saveToFile(Node* head) {
+    ofstream file("passwords.txt");
+    Node* temp = head;
+    while (temp) {
+        file << temp->username << " " << temp->password << endl;
+        temp = temp->next;
+    }
+    file.close();
+}
+
+// Load records from file
+void loadFromFile(Node*& head) {
+    ifstream file("passwords.txt");
+    string user, pass;
+    while (file >> user >> pass)
+        addRecord(head, user, pass);
+    file.close();
+}
+
+int main() {
+    Node* head = nullptr;
+    char key = 'K'; // XOR key
+    int choice;
+    string user, pass;
+
+    loadFromFile(head);
+
+    do {
+        cout << "\n=== Password Manager ===";
+        cout << "\n1. Add Password\n2. View Passwords\n3. Exit\nChoose: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                cout << "Enter Username: ";
+                cin >> user;
+                cout << "Enter Password: ";
+                cin >> pass;
+                pass = xorEncryptDecrypt(pass, key);
+                addRecord(head, user, pass);
+                saveToFile(head);
+                cout << "Password saved securely!\n";
+                break;
+
+            case 2:
+                displayRecords(head, key);
+                break;
+
+            case 3:
+                cout << "Exiting...\n";
+                break;
+
+            default:
+                cout << "Invalid choice!\n";
+        }
+    } while (choice != 3);
+
+    return 0;
+}
